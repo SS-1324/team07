@@ -1,4 +1,6 @@
 <?php
+// pages/analysis/ranking.php
+// 담당: 프론트 심고은
 require_once __DIR__.'/../../layout/ui.php';
 $f=ui_filters('ranking');$f['metric']=input_choice('metric',['war','ops','era'],$f['metric']??($f['league']==='KBO'?'ops':'war'));$f['scope']=input_choice('scope',['year','all'],$f['scope']??'year');$f['position']=input_choice('position',array_merge([''],array_keys(position_options())),$f['position']??'');if($f['league']==='KBO')$f['position']='';$f['min_total']=max(0,input_int('min_total',$f['min_total']??0));$f['top']=max(1,min(100,input_int('top',$f['top']??10)));
 $f['min_seasons'] = max(1, min(10, input_int('min_seasons', $f['min_seasons'] ?? 2)));

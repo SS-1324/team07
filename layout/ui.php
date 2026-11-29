@@ -1,4 +1,6 @@
 <?php
+// layout/ui.php
+// 담당: 프론트 심고은
 // 공통 화면 도구: SQL은 backend/queries의 기존 함수를 사용한다.
 require_once __DIR__.'/../backend/bootstrap.php';
 foreach (['teams','players','contracts','analysis'] as $query) require_once __DIR__.'/../backend/queries/'.$query.'.php';

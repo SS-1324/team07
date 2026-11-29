@@ -1,4 +1,6 @@
 <?php
+// pages/teams/list.php
+// 담당: 프론트 심고은
 require_once __DIR__.'/../../layout/ui.php';
 $league=input_choice('league',['MLB','KBO'],'KBO');$year=input_int('year',2024);$q=input_str('q');$sort=input_choice('sort',['fa_payroll','wins','league_rank','team_name'],'fa_payroll');
 $rows=team_seasons_list($league,$year,$q,$sort);ui_start('구단 종합 비교','teams','같은 시즌, 구단의 FA 지출과 경기 성적을 비교하세요.');

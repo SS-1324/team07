@@ -1,4 +1,6 @@
 <?php
+// pages/players/detail.php
+// 담당: 프론트 심고은
 require_once __DIR__.'/../../layout/ui.php';
 $p=player_find(input_str('player_id'));if(!$p)ui_missing();$id=$p['player_id'];$metric=input_choice('metric',['war','ops','era'],$p['league_id']==='KBO'?($p['role']==='P'?'era':'ops'):'war');$span=(int)input_choice('span',['2','3'],'3');ui_start($p['player_name'],'players',($p['team_name']??'소속 미지정').' · '.(role_options()[$p['role']]??'—'));
 echo '<div class="profile-actions">'.ui_watch($id).ui_link('pages/players/edit.php','선수 정보 수정',['player_id'=>$id],'secondary').'</div>';
