@@ -1,4 +1,5 @@
 <?php
+// 담당: 프론트 심고은
 // Read-only checks against a configured MariaDB test database.
 if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
 require __DIR__.'/../layout/ui.php';

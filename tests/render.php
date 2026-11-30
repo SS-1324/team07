@@ -1,4 +1,5 @@
 <?php
+// 담당: 프론트 심고은
 // CLI only. Uses real configured DB; writes no application data.
 if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
 $path=$argv[1]??'';if(!preg_match('~^pages/(teams|players|contracts|analysis)/[a-z]+\.php$~',$path))throw new InvalidArgumentException('Page path required');

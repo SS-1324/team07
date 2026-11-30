@@ -1,3 +1,4 @@
+// 담당: 프론트 심고은
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 let JSDOM;try{({JSDOM}=require('jsdom'));}catch{({JSDOM}=require('../docs/frontend-preview/node_modules/jsdom'));}
