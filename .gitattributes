@@ -1,0 +1,8 @@
+# 제출용 압축(git archive)에서 빼는 파일. 저장소에는 그대로 남는다.
+# 사용: git archive --format=zip --prefix=team07/ -o team07.zip main
+database/tools/         export-ignore
+tests/                  export-ignore
+docs/frontend-preview/  export-ignore
+docs/prototype/         export-ignore
+.gitattributes          export-ignore
+.gitignore              export-ignore
