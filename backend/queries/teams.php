@@ -1,6 +1,6 @@
 <?php
 // backend/queries/teams.php
-// 담당: 백엔드
+// 담당: 백엔드 신수연
 // 구단 관련 SELECT. 화면(pages)은 이 함수들이 돌려주는 배열만 사용한다.
 
 require_once __DIR__ . '/common.php';

@@ -1,6 +1,6 @@
 <?php
 // backend/bootstrap.php
-// 담당: 백엔드
+// 담당: 백엔드 신수연
 // 모든 화면(pages)과 처리 파일(actions)이 맨 위에서 이 파일 하나만 require 한다.
 
 require_once __DIR__ . '/../config/config.php';
