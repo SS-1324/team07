@@ -1,6 +1,6 @@
 <?php
 // backend/helpers.php
-// 담당: 백엔드 (프론트도 h(), url() 은 화면에서 사용)
+// 담당: 백엔드 신수연 (프론트도 h(), url() 은 화면에서 사용)
 
 // 화면에 출력하는 모든 값은 h()로 감싼다 (XSS 방지)
 function h($value): string

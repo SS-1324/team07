@@ -1,6 +1,6 @@
 <?php
 // backend/session.php
-// 담당: 백엔드
+// 담당: 백엔드 신수연
 // PHP 세션: 관심 선수 목록(watchlist)과 한 번만 보여줄 알림 메시지(flash)를 저장한다.
 
 if (session_status() === PHP_SESSION_NONE) {

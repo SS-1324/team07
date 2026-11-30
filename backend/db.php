@@ -1,6 +1,6 @@
 <?php
 // backend/db.php
-// 담당: 백엔드
+// 담당: 백엔드 신수연
 // DB 연결과 PreparedStatement 실행 함수. SQL에 사용자 입력을 직접 이어 붙이지 않고
 // 반드시 ? 자리표시자와 $params 배열로 넘긴다.
 
