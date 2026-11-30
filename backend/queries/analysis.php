@@ -28,9 +28,11 @@ require_once __DIR__ . '/common.php';
 // 금액(AAV, fa_payroll)은 바꾸지 않는다 → 금액 합계는 그대로 team_seasons.fa_payroll 과 맞는다.
 // 화면에 보이는 원래 기록(war, wins)도 그대로 두고, 환산값은 war_adj 같은 별도 키로 돌려준다.
 
+// 작성: 안서연
 // 리그 => [연도 => 그 시즌 실제 팀당 경기 수]
 const SHORT_SEASONS = ['MLB' => [2020 => 60]];
 
+// 작성: 안서연
 // season_scale(league_id, year_id, scale) CTE. 목록에 없는 리그·연도는 LEFT JOIN 후 COALESCE(scale, 1) 로 쓴다.
 // SQL 에 들어가는 값은 위 상수뿐이다 (사용자 입력 없음).
 function sql_cte_season_scale(): string
@@ -50,6 +52,7 @@ function sql_cte_season_scale(): string
 // =====================================================================================
 // 계약별 성과 (집계·순위에서 사용, ps_year 와 season_scale CTE 뒤에 붙인다)
 // =====================================================================================
+// 작성: 안서연
 // common.php 의 contract_perf 는 지급액을 'AAV × 기록이 있는 시즌 수'로 잡는다. 그러면 부상·방출·출장정지로
 // 기록이 없는 해의 연봉이 빠져서 나쁜 계약이 효율적으로 보인다. 여기서는 이렇게 계산한다.
 //   eff_end      : 계약이 실제로 유효한 마지막 해 = 아래 셋 중 가장 이른 해
@@ -101,6 +104,7 @@ contract_eff AS (
 // 1. 복합 그룹화 집계
 // =====================================================================================
 
+// 작성: 안서연
 // 시즌 나이: 그 해 6월 30일 기준 만 나이 (Baseball-Reference 와 같은 기준).
 // 연도만 빼면(연도 - 출생 연도) 생일이 7월 이후인 선수가 1살 많게 나온다.
 // $yearSql 은 이 파일 안에서 고정한 열 이름만 넘긴다 (사용자 입력 아님). birth_date 가 NULL 이면 NULL.
@@ -109,6 +113,7 @@ function sql_season_age(string $yearSql): string
     return "TIMESTAMPDIFF(YEAR, p.birth_date, DATE(CONCAT({$yearSql}, '-06-30')))";
 }
 
+// 수정: 안서연 — 계약 시 나이(age_band)를 6월 30일 기준 만 나이로 바꾸고 KBO까지 포함
 // 묶을 수 있는 기준: 키 => [화면 표시, SQL 식]
 function aggregate_group_options(): array
 {
@@ -129,6 +134,7 @@ function aggregate_group_options(): array
     ];
 }
 
+// 수정: 안서연 — 성과 계산을 contract_eff 기준(기록 없는 시즌 포함, 겹치는 계약 정리)과 2020 환산 WAR로 변경
 // $leagueId : 'MLB' | 'KBO' | '' (전체 — 리그별로 따로 묶인다)
 // $groupBy  : aggregate_group_options() 의 키 배열 (1~3개, 고른 순서대로 묶는다)
 // $role     : 'P' | 'B' | ''
@@ -202,6 +208,7 @@ function analysis_aggregate(string $leagueId, int $yearFrom, int $yearTo, array 
 // 2. OLAP 롤업 / 드릴다운
 // =====================================================================================
 
+// 수정: 안서연 — 연도 행에 LAG 순위 변화 키 추가, 1승당 FA 지출에 2020 승수 환산 적용
 // 리그 → 구단 → 연도 3단계 롤업.
 // $level    : 'league' (리그 합계만) | 'team' (구단 소계까지) | 'year' (연도 상세까지)
 // $teamId   : '' 이면 전체, 값이 있으면 그 구단만 (구단 행을 눌러 드릴다운할 때)
@@ -219,6 +226,7 @@ function analysis_aggregate(string $leagueId, int $yearFrom, int $yearTo, array 
 function analysis_rollup(string $leagueId, int $yearFrom, int $yearTo, string $level = 'team', string $teamId = ''): array
 {
     [$yearFrom, $yearTo] = year_range($yearFrom, $yearTo);
+    // 작성: 안서연 — rank_base / rank_scaled / rank_change CTE (LAG 순위 변화)
     // 순위 변화는 ROLLUP 과 같은 SELECT 에 윈도우 함수를 섞지 않고 CTE 에서 먼저 계산한다.
     // 연도 범위 밖의 해까지 포함해 계산해야 범위 첫 해에도 전년 값이 나온다.
     $sql = 'WITH ' . sql_cte_season_scale() . ',
@@ -331,6 +339,7 @@ function analysis_drill_contracts(string $teamId, int $year): array
 // 3. 순위 분석
 // =====================================================================================
 
+// 수정: 안서연 — WAR 지표에 WAR ≤ 0 계약 포함(비용 null, 뒤로 정렬), contract_eff 기준 지급액 사용
 // 지표별 정의: [순위 기준 SQL 식, 순위 정렬 (base 의 열 이름 기준, 좋은 계약이 앞), 포함 조건]
 //   war : 환산 WAR 1 당 비용 (낮을수록 효율적). 지급액은 기록이 없는 해까지 포함 (contract_eff 참고).
 //         WAR 기록이 있는 리그(MLB)에서 연봉이 1시즌 이상 나간 계약 전부.
@@ -352,6 +361,7 @@ function ranking_metric_sql(string $metric): array
     return $metrics[$metric] ?? $metrics['war'];
 }
 
+// 수정: 안서연 — contract_eff 사용, 최소 총액은 리그 선택 시에만, 최소 시즌 수 필터, good/bad 판정 추가
 // 순위 계산 공통 부분. [SQL, params] 를 돌려준다 (analysis_ranking, analysis_ranking_quartiles 가 사용)
 function ranking_base_sql(array $f): array
 {
@@ -404,6 +414,7 @@ function ranking_base_sql(array $f): array
     $sql .= ' AND ' . $seasonCol . ' >= ?';
     $params[] = max(1, min(10, (int) ($f['min_seasons'] ?? 2)));
 
+    // 작성: 안서연 — good / bad 판정 (wps_pct, grade)
     // good / bad 계약 판정 (고른 순위 지표와 상관없이 항상 WAR 기준, WAR 이 없는 KBO 는 null)
     //   wps_pct : 리그 안에서 시즌당 WAR(war_per_season) 이 상위 몇 % 인지 (CUME_DIST, 같은 값은 같은 %)
     //   grade   : 'bad'  = 환산 WAR 합(war_adj, 소수 첫째 자리) 0 이하
@@ -457,6 +468,7 @@ function analysis_ranking(array $f): array
     return db_all($sql, $params);
 }
 
+// 수정: 안서연 — war_le0, good/bad 계약 수와 비율(good_pct, bad_pct) 추가
 // 몸값 4분위별 성과 요약 (순위 결과를 분위로 다시 묶은 분석)
 // 키: league_id, currency, aav_quartile, contracts, min_aav, max_aav, avg_aav, avg_metric, avg_rank_pct, war_le0,
 //     good_contracts, bad_contracts, good_pct, bad_pct
@@ -488,6 +500,7 @@ function analysis_ranking_quartiles(array $f): array
 // 4. 윈도우 함수
 // =====================================================================================
 
+// 수정: 안서연 — WAR 추이에 2020 환산(season_scale) 적용, 나이를 6월 30일 기준으로 변경
 // 선수 한 명의 시즌별 성적 추이.
 // $metric : 'war' | 'ops' | 'era'  (KBO 선수는 WAR 이 없으므로 ops/era 를 쓴다)
 // $span   : 이동평균 구간 2 또는 3 (시즌)
@@ -574,9 +587,11 @@ function analysis_window(string $playerId, int $yearFrom, int $yearTo, string $m
 //   - 계약 기간에는 나이가 들고, 진행 중 계약은 앞쪽 시즌만 들어간다
 //   - KBO 는 WAR 이 없어서 WAR 비교는 MLB 만 나온다. KBO 는 OPS(타자)·ERA(투수)로 본다
 
+// 작성: 안서연
 // 계약 전으로 보는 시즌 수 (정수 상수, SQL 에 그대로 들어간다)
 const CONTRACT_PRE_SEASONS = 2;
 
+// 작성: 안서연
 // 비교 지표: 키 => [계약 전 값, 계약 중 값, 개선 방향(+1 높을수록 좋음 / -1 낮을수록 좋음), 대상 조건]
 // 대상 조건은 순위 화면과 같다: OPS 는 두 기간 모두 200타석 이상, ERA 는 두 기간 모두 50이닝 이상
 function compare_metric_sql(string $metric): array
@@ -590,6 +605,7 @@ function compare_metric_sql(string $metric): array
     return $metrics[$metric] ?? $metrics['war'];
 }
 
+// 작성: 안서연
 // 공통 부분. [SQL, params] 를 돌려준다 (analysis_contract_compare, analysis_contract_compare_summary 가 사용)
 // 마지막 CTE 이름은 compared 이다.
 function contract_compare_base_sql(array $f): array
@@ -675,6 +691,7 @@ function contract_compare_base_sql(array $f): array
     return [$sql, $params];
 }
 
+// 작성: 안서연
 // 계약 전후 성과 비교 (계약별)
 //   $f 키: league('MLB'|'KBO'|''), year_from, year_to (계약 시작 연도), role('P'|'B'|''),
 //          metric('war'|'ops'|'era', 비교·정렬 기준), min_seasons(계약 기간 최소 시즌 수, 기본 2, 1~10)
@@ -699,6 +716,7 @@ function analysis_contract_compare(array $f): array
     return db_all($sql, $params);
 }
 
+// 작성: 안서연
 // 계약 전후 비교를 묶어서 요약 (집계 화면의 묶음 기준 중 일부를 쓴다)
 //   $f 키: analysis_contract_compare 와 같음 + group('role'|'age_band'|'years_band'|'move', 기본 'age_band')
 // 돌려주는 키: league_id, currency, group_key(고른 기준의 키), group_value(묶음 이름), contracts,
