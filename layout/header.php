@@ -1,6 +1,6 @@
 <?php
 // layout/header.php
-// 담당: 프론트
+// 담당: 프론트 심고은
 // 모든 화면의 공통 상단 + 왼쪽 메뉴. 화면 파일에서 $pageTitle, $activeMenu 를 정한 뒤 require 한다.
 
 $pageTitle  = $pageTitle  ?? 'FA Contract Value';

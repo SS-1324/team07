@@ -1,4 +1,6 @@
 <?php
+// layout/contract-form.php
+// 담당: 프론트 심고은
 ui_note('영입 구단이 KBO이면 금액을 만원 단위로, MLB이면 달러 단위로 입력하세요. 보장액을 비우면 총액과 같게 저장합니다.');
 echo '<form id="contract-form" class="panel edit-form" method="post" action="'.h(url('actions/contract_'.($editing?'edit':'add').'.php')).'">'.csrf_field();if($editing)echo '<input type="hidden" name="contract_id" value="'.h($contract['contract_id']).'">';
 $options=[''=>'선택하세요'];foreach(contract_player_options() as $p)$options[$p['player_id']]=$p['league_id'].' · '.$p['player_name'];ui_select('player_id','선수',$options,$contract['player_id']??'',true);

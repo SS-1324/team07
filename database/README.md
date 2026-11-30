@@ -42,3 +42,41 @@ MLB Spotrac 자료는 연도별 Free Agents 페이지를 참고합니다. 2016�
 ## 기존 Lahman 파일
 
 `database/tools/lahman/`에는 `People.csv`, `Teams.csv`, `Batting.csv`, `Pitching.csv`, `Appearances.csv`가 있어야 합니다. 이 파일들은 저장소에 포함되어 있습니다.
+
+## dbdump.sql 만들기
+
+`dbdump.sql`은 phpMyAdmin 내보내기가 아니라 `mysqldump`로 만듭니다. phpMyAdmin으로 내보내면 `pma__*` 설정 테이블과 root 계정의 설정 값이 함께 들어갈 수 있습니다. `dbdrop.sql` → `dbcreate.sql` → `dbinsert.sql`로 DB를 적재·검증한 뒤 `database/` 폴더에서 아래 명령을 실행합니다. 프로젝트 테이블 6개만 내보냅니다.
+
+```
+C:\xampp\mysql\bin\mysqldump.exe -u team07 -pteam07 --default-character-set=utf8mb4 --single-transaction --result-file=dbdump.sql team07 leagues teams players team_seasons player_seasons fa_contracts
+```
+
+## dbdump.sql 가져오기와 검증
+
+`dbdump.sql`에는 `CREATE DATABASE`와 `USE`가 없습니다. 루트 README의 설치 절차대로 `team07` DB를 먼저 만들고 그 DB에 가져옵니다.
+
+```
+mysql -u team07 -p team07 < dbdump.sql
+```
+
+`dbcreate.sql` → `dbinsert.sql`로 적재한 DB와 `dbdump.sql`로 가져온 DB는 내용이 같아야 합니다. 둘 중 어느 쪽을 써도 아래 결과가 나와야 정상입니다.
+
+| 항목 | 정상 값 |
+|---|---|
+| 테이블 | 6개 (`leagues`, `teams`, `players`, `team_seasons`, `player_seasons`, `fa_contracts`) |
+| 외래키 / CHECK | 8개 / 1개 (`chk_fc_years`) |
+| 콜레이션 | 6개 테이블 모두 `utf8mb4_unicode_ci` |
+| 행 수 | leagues 2, teams 41, players 259, team_seasons 479, player_seasons 1981, fa_contracts 291 |
+
+```sql
+SELECT COUNT(*) FROM information_schema.referential_constraints WHERE constraint_schema = 'team07';
+SELECT table_name, table_collation FROM information_schema.tables WHERE table_schema = 'team07';
+```
+
+데이터를 바꾼 뒤에는 `dbinsert.sql`과 `dbdump.sql`을 함께 다시 만들고, 두 방법으로 적재한 DB의 `CHECKSUM TABLE` 값이 테이블별로 같은지 확인합니다.
+
+### 주의할 점
+
+- **엄격 모드에서 시험합니다.** MySQL 5.7+, MariaDB 10.2.4+는 기본으로 `STRICT_TRANS_TABLES`가 켜져 있어 숫자 열에 `'-'` 같은 값이 있으면 그 `INSERT` 문 전체가 실패합니다. 엄격 모드가 꺼진 DB에서는 같은 값이 경고만 남기고 `0`으로 바뀌어 들어가므로 오류를 놓칩니다. 값이 없는 기록은 `NULL`로 넣습니다.
+- **모든 `CREATE TABLE`에 `ENGINE`, `CHARSET`, `COLLATE`가 있어야 합니다.** 2026-11-23 phpMyAdmin 내보내기본은 `fa_contracts` 정의에 이 부분이 빠져 있었습니다. 그 테이블만 DB 기본 콜레이션(MySQL 8.0은 `utf8mb4_0900_ai_ci`)으로 만들어져 `teams.team_id`(`utf8mb4_unicode_ci`)와 맞지 않았고, `ERROR 3780 ... foreign key constraint 'fk_fc_from' are incompatible`로 가져오기가 실패했습니다. DB 기본 콜레이션이 `utf8mb4_unicode_ci`인 환경에서만 성공해서 발견이 늦었습니다. 위의 `mysqldump` 명령으로 만들면 이 문제가 없습니다.
+- 2026-11-29 기준 `dbdump.sql`은 MySQL 8.0.46 엄격 모드에서 기본 콜레이션 DB에 오류 없이 가져와지고, `dbinsert.sql` 적재본과 6개 테이블의 체크섬이 같으며, PHP 8.2 `tests/smoke.php` 17개 검사를 모두 통과했습니다.
