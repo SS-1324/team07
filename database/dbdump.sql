@@ -1,3 +1,4 @@
+-- 담당: DB 안서연 (mysqldump로 생성, 명령은 database/README.md 참고)
 -- MariaDB dump 10.19  Distrib 10.4.28-MariaDB, for Win64 (AMD64)
 --
 -- Host: localhost    Database: team07
