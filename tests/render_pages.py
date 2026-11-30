@@ -1,3 +1,4 @@
+# 담당: 프론트 심고은
 """Render PHP pages against config/config.php. Requires a running test DB."""
 import os,pathlib,subprocess
 ROOT=pathlib.Path(__file__).resolve().parents[1]

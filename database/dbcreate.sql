@@ -1,4 +1,5 @@
 -- dbcreate.sql
+-- 담당: DB 주준걸
 -- Team07 (V3) - FA contract efficiency analysis system
 -- Author: Zhu Junjie (script), table design: ERD v1 by Shin Suyeon
 -- Run order: dbdrop.sql -> dbcreate.sql -> dbinsert.sql

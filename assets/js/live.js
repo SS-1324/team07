@@ -1,3 +1,4 @@
+/* 담당: 프론트 심고은 */
 /* 화면 동작만 담당한다. 성적·집계·순위 계산은 백엔드 SQL 결과를 사용한다. */
 'use strict';
 const root=document.querySelector('#diamondata-app');

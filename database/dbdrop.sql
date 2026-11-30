@@ -1,4 +1,5 @@
 -- dbdrop.sql
+-- 담당: DB 주준걸
 -- Team07 (V3) - drops all tables (reverse order of dbinsert.sql because of foreign keys)
 -- Author: Zhu Junjie
 -- Example: source dbdrop.sql
